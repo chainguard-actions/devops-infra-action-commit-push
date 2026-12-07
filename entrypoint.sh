@@ -323,11 +323,12 @@ elif [[ "${SKIP_BRANCH_CREATION}" != "true" && ( -n ${FILES_CHANGED} || "${INPUT
 fi
 
 # Finish
+OUTPUT_EOF="EOF_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+safe_branch=$(printf '%s' "${BRANCH}" | tr -d '\n\r')
 {
-  echo "files_changed<<EOF"
+  echo "files_changed<<${OUTPUT_EOF}"
   echo -e "${FILES_CHANGED}"
-  echo "EOF"
-  safe_branch=$(printf '%s' "${BRANCH}" | tr -d '\n\r')
+  echo "${OUTPUT_EOF}"
   echo "branch_name=${safe_branch}"
 } >> "${GITHUB_OUTPUT}"
 if [[ ${RET_CODE} != "0" ]]; then
