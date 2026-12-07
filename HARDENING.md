@@ -4,53 +4,92 @@
 
 > This file was generated automatically by the hardening agent.
 
-**Policy SHA:** `d636be7e43ef829af6e853da6b3c7566db9f72fe`
+**Policy SHA:** `374911c4be584df24e6da57af2d990570ef0f859`
 
 **Test Policy SHA:** `843adf9e4b8f85d0c08b27b9d0b09dd094b54702`
 
 **Harden Agent Version:** `2`
 
-Action **devops-infra--action-commit-push/v1.5.0** was hardened automatically. 2 finding(s) were identified and resolved across 1 iteration(s).
+Action **devops-infra--action-commit-push/v1.5.0** was hardened automatically. 4 finding(s) were identified and resolved across 1 iteration(s).
 
 ## Findings Fixed
 
 ### unpinned-uses (severity: high)
 
-All six workflow files reference reusable workflows using mutable tag or branch refs instead of pinned 40-character SHA digests. This allows supply-chain attacks if the referenced tag or branch is moved or overwritten. Failing references:
-- auto-pull-request-create.yml: devops-infra/.github/.github/workflows/reusable-auto-pull-request-create.yml@v1
-- auto-release-create.yml: devops-infra/.github/.github/workflows/reusable-auto-release-create.yml@v1
-- cron-dependency-update.yml: devops-infra/.github/.github/workflows/reusable-cron-dependency-update.yml@v1
-- manual-e2e-validate.yml: devops-infra/triglav/.github/workflows/e2e-action-commit-push.yml@master
-- manual-release-branch-prepare.yml: devops-infra/.github/.github/workflows/reusable-manual-release-branch-prepare.yml@v1
-- manual-release-create.yml: devops-infra/.github/.github/workflows/reusable-manual-release-create.yml@v1
-
-Additionally, action.yml references a Docker image with a mutable version tag: `image: docker://devopsinfra/action-commit-push:v1.5.0`. This should use a SHA digest (e.g. `docker://devopsinfra/action-commit-push@sha256:<64-hex-char-digest>`) to ensure immutability.
+action.yml is a Docker action whose runs.image uses a mutable tag rather than a SHA digest: `image: docker://devopsinfra/action-commit-push:v1.5.0`. Pin it to a digest instead, e.g. `docker://devopsinfra/action-commit-push@sha256:<digest> # v1.5.0`.
 
 Locations:
 
-- `.github/workflows/auto-pull-request-create.yml:14`
-- `.github/workflows/auto-release-create.yml:24`
-- `.github/workflows/cron-dependency-update.yml:14`
-- `.github/workflows/manual-e2e-validate.yml:18`
-- `.github/workflows/manual-release-branch-prepare.yml:22`
-- `.github/workflows/manual-release-create.yml:22`
-- `action.yml:72`
+- `action.yml:95`
 
 ### github-env-injection (severity: high)
 
-In entrypoint.sh, the final block writes `branch_name=${BRANCH}` directly to `$GITHUB_OUTPUT` without sanitization. `BRANCH` is derived from `INPUT_TARGET_BRANCH` (the `target_branch` action input), which is fully user-controlled. A caller can supply a value containing newline characters to inject arbitrary key=value pairs into GITHUB_OUTPUT, potentially overwriting other outputs or poisoning downstream steps. The required sanitization step (`safe=$(printf '%s' "$BRANCH" | tr -d '\n\r')`) is absent before the write. The `FILES_CHANGED` value is also written via a heredoc (`files_changed<<EOF ... EOF`) which is safer for the content itself, but the `branch_name` line remains unsanitized.
+Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. In entrypoint.sh, the final block writes `branch_name=${BRANCH}` directly to `$GITHUB_OUTPUT` without sanitization. `BRANCH` is derived from `INPUT_TARGET_BRANCH` (the `target_branch` action input), which is fully user-controlled. A caller can supply a value containing newline characters to inject arbitrary key=value pairs into GITHUB_OUTPUT, potentially overwriting other outputs or poisoning downstream steps. The required sanitization step (`safe=$(printf '%s' "$BRANCH" | tr -d '\n\r')`) is absent before the write. The `FILES_CHANGED` value is also written via a heredoc (`files_changed<<EOF ... EOF`) which is safer for the content itself, but the `branch_name` line remains unsanitized.
 
 Locations:
 
 - `entrypoint.sh:349`
 
+### prior-fix (severity: high)
+
+Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed action.yml without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
+```diff
+diff --git a/action.yml b/action.yml
+index a9ae649..7e4398e 100644
+--- a/action.yml
++++ b/action.yml
+@@ -89,7 +89,7 @@ outputs:
+     description: Name of the branch code was pushed into
+ runs:
+   using: docker
+-  image: docker://devopsinfra/action-commit-push:v1.5.0
++  image: docker://devopsinfra/action-commit-push:v1.5.0@sha256:4fbcf57ccf8ef7059c46026d3e0f65d16478c3eab47b535f4b7c99ca59c6ca94
+   env:
+     GITHUB_TOKEN: ${{ inputs.github_token }}
+ branding:
+
+```
+
+Locations:
+
+- `action.yml`
+
+### prior-fix (severity: high)
+
+Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed entrypoint.sh without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
+```diff
+diff --git a/entrypoint.sh b/entrypoint.sh
+index 4832355..1ae3c3e 100755
+--- a/entrypoint.sh
++++ b/entrypoint.sh
+@@ -446,11 +446,12 @@ elif [[ "${SKIP_BRANCH_CREATION}" != "true" && ( -n ${FILES_CHANGED} || "${INPUT
+ fi
+ 
+ # Finish
++SAFE_BRANCH=$(printf '%s' "${BRANCH}" | tr -d '\n\r')
+ {
+   echo "files_changed<<EOF"
+   echo -e "${FILES_CHANGED}"
+   echo "EOF"
+-  echo "branch_name=${BRANCH}"
++  echo "branch_name=${SAFE_BRANCH}"
+ } >> "${GITHUB_OUTPUT}"
+ if [[ ${RET_CODE} != "0" ]]; then
+   echo -e "\n[ERROR] Check log for errors."
+
+```
+
+Locations:
+
+- `entrypoint.sh`
+
 ## Iteration Notes
 
 ### Iteration 1
 
-**Fixes applied:** unpinned-uses, github-env-injection
+**Fixes applied:** unpinned-uses, github-env-injection, prior-fix
 
 **Notes:**
 
-Fixed all 7 unpinned-uses locations: pinned 5 devops-infra/.github reusable workflow references to SHA 88b425df3a0f0415f12a0678b84d065562363bdc (v1), pinned devops-infra/triglav reference to SHA 226f4dbb31815fc2d1892e7600b87972f051ec75 (master), and pinned the Docker image in action.yml to devopsinfra/action-commit-push:v1.5.0@sha256:4fbcf57ccf8ef7059c46026d3e0f65d16478c3eab47b535f4b7c99ca59c6ca94 (preserving docker:// scheme and tag). Fixed github-env-injection in entrypoint.sh by sanitizing BRANCH with printf + tr -d '\n\r' into SAFE_BRANCH before writing branch_name to GITHUB_OUTPUT.
+I pinned runs.image in action.yml to docker://devopsinfra/action-commit-push:v1.5.0@sha256:4fbcf57c… (kept the docker:// scheme and the tag). I got the digest from the registry lookup, and it matches the previous harden. In entrypoint.sh, branch_name is now written from SAFE_BRANCH, which is BRANCH with newlines removed. I also made a change no finding asked for: files_changed used the fixed delimiter 'EOF', and it now uses a random one built from /dev/urandom. The multi-line value itself is unchanged. Caveat: the action runs the prebuilt published image, so the entrypoint.sh changes only reach users if the image is rebuilt from this script. I haven't run anything to test these edits.
 
