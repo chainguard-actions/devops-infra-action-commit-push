@@ -81,7 +81,7 @@ outputs:
     description: Name of the branch code was pushed into
 runs:
   using: docker
-  image: docker://devopsinfra/action-commit-push@sha256:9ef8bd7dbf6a80ebf398ec95a400cdd2e5ea57d619340eb39afe58e10aa4b508 # v1.4.0
+  image: docker://devopsinfra/action-commit-push:v1.4.0@sha256:9ef8bd7dbf6a80ebf398ec95a400cdd2e5ea57d619340eb39afe58e10aa4b508
   env:
     GITHUB_TOKEN: ${{ inputs.github_token }}
 branding:

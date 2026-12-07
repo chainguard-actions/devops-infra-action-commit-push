@@ -441,10 +441,11 @@ fi
 
 # Finish
 SAFE_BRANCH="$(printf '%s' "${BRANCH}" | tr -d '\n\r')"
+OUTPUT_EOF="EOF_$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 {
-  echo "files_changed<<EOF"
+  echo "files_changed<<${OUTPUT_EOF}"
   echo -e "${FILES_CHANGED}"
-  echo "EOF"
+  echo "${OUTPUT_EOF}"
   echo "branch_name=${SAFE_BRANCH}"
 } >> "${GITHUB_OUTPUT}"
 if [[ ${RET_CODE} != "0" ]]; then
