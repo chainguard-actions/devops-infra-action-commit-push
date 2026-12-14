@@ -1,6 +1,11 @@
 {
   "owner": "devops-infra",
   "repo": "action-commit-push",
-  "version": "",
-  "url": "https://github.com/devops-infra/action-commit-push"
+  "version": "v1.5.1",
+  "commit_sha": "a419a3f417a915e3e1feb68d2f670eded95d37fe",
+  "url": "https://github.com/devops-infra/action-commit-push",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2"
 }
