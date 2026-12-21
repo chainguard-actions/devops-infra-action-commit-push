@@ -14,6 +14,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | v1.4.0 | [`v1.4.0`](https://github.com/chainguard-actions/devops-infra-action-commit-push/tree/v1.4.0) | [`c18ce30`](https://github.com/devops-infra/action-commit-push/commit/c18ce30ce3ac535c046ea59d8c8891a838514bd4) | [`HARDENING.md`](https://github.com/chainguard-actions/devops-infra-action-commit-push/blob/v1.4.0/HARDENING.md) |
 | v1.5.0 | [`v1.5.0`](https://github.com/chainguard-actions/devops-infra-action-commit-push/tree/v1.5.0) | [`f066ea8`](https://github.com/devops-infra/action-commit-push/commit/f066ea8e19660de57d3d3a4a0b9d294ea2612e20) | [`HARDENING.md`](https://github.com/chainguard-actions/devops-infra-action-commit-push/blob/v1.5.0/HARDENING.md) |
 | v1.5.1 | [`v1.5.1`](https://github.com/chainguard-actions/devops-infra-action-commit-push/tree/v1.5.1) | [`a419a3f`](https://github.com/devops-infra/action-commit-push/commit/a419a3f417a915e3e1feb68d2f670eded95d37fe) | [`HARDENING.md`](https://github.com/chainguard-actions/devops-infra-action-commit-push/blob/v1.5.1/HARDENING.md) |
+| v1.5.2 | [`v1.5.2`](https://github.com/chainguard-actions/devops-infra-action-commit-push/tree/v1.5.2) | [`78106b1`](https://github.com/devops-infra/action-commit-push/commit/78106b1da751a2b2e4c09d2477c08edfb34cd206) | [`HARDENING.md`](https://github.com/chainguard-actions/devops-infra-action-commit-push/blob/v1.5.2/HARDENING.md) |
 
 ## Privacy
 
